@@ -14,23 +14,42 @@ Fällt Qwen aus oder ist es überlastet, übernimmt der trainierte Agent auch di
 
 ## Installation
 
+### Ubuntu ab 22.04 (empfohlen)
+
+```sh
+git clone https://github.com/FabianRiegsinger/first-lvl-sup-agent.git
+cd first-lvl-sup-agent
+sudo deploy/install-ubuntu.sh
+```
+
+Das Skript installiert [Ollama](https://ollama.com), lädt die Qwen-Modelle (rund 2 GB), richtet den Dienst `supagent` unter `/opt/supagent` ein und zeigt am Ende Anmeldecode und Dashboard-Zugang. Danach:
+
+```sh
+sudo nano /opt/supagent/config/config.yaml   # Mailserver und Empfänger
+sudo nano /opt/supagent/.env                 # SUPAGENT_SMTP_PASSWORD="..."
+sudo systemctl restart supagent
+sudo supagent testmail du@example.org        # Versand prüfen
+```
+
+`sudo supagent codes` zeigt die Zugänge erneut, `journalctl -u supagent` die Meldungen. Für ein Update `git pull` und das Skript noch einmal ausführen. Konfiguration, Wissen und Daten bleiben erhalten.
+
 ### Mit Docker (Linux)
 
 ```sh
 cp config/config.example.yaml config/config.yaml   # Mailserver und Empfänger eintragen
 echo 'SUPAGENT_SMTP_PASSWORD=...' > .env
-docker compose up -d --build                       # lädt beim ersten Start rund 2 GB Modelle
-docker compose exec agent supagent codes           # Anmeldecode und Dashboard-Zugang
+docker compose up -d --build
+docker compose exec agent supagent codes
 ```
 
-### Ohne Docker (Linux, macOS, Windows)
+### Von Hand (auch macOS und Windows)
 
-Voraussetzung: Python ab 3.12 und [Ollama](https://ollama.com).
+Voraussetzung: Python ab 3.10 und Ollama.
 
 ```sh
 ollama pull qwen3:1.7b
 ollama pull qwen3-embedding:0.6b
-python -m venv .venv && . .venv/bin/activate       # Windows: .venv\Scripts\activate
+python3 -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install .
 cp config/config.example.yaml config/config.yaml
 supagent import wissen/beispiel.yaml
@@ -38,9 +57,7 @@ supagent codes
 supagent serve
 ```
 
-Für den Dauerbetrieb unter Linux liegt eine Vorlage in `deploy/supagent.service`.
-
-In der Firewall des Servers müssen TCP 8000 und für die automatische Suche UDP 8477 offen sein. Manche WLANs trennen Geräte voneinander ("Client Isolation"), das muss dort ausgeschaltet sein.
+In der Firewall des Servers müssen TCP 8000 und für die automatische Suche UDP 8477 offen sein. Bei aktiver `ufw` zum Beispiel: `sudo ufw allow from 192.168.0.0/16 to any port 8000 proto tcp`, ebenso Port 8477 mit `proto udp`. Manche WLANs trennen Geräte voneinander ("Client Isolation"), das muss dort ausgeschaltet sein.
 
 ## Clients
 
@@ -48,9 +65,10 @@ In der Firewall des Servers müssen TCP 8000 und für die automatische Suche UDP
 - **Kommandozeile** (Windows, macOS, Linux, Raspberry Pi): nur `client/supagent_client.py` kopieren, es braucht keine weiteren Pakete.
 
   ```sh
-  python supagent_client.py einrichten            # findet den Server im WLAN
-  python supagent_client.py "Mein WLAN geht nicht"
-  python supagent_client.py --datei fragen.txt    # viele Fragen auf einmal
+  curl -O https://raw.githubusercontent.com/FabianRiegsinger/first-lvl-sup-agent/main/client/supagent_client.py
+  python3 supagent_client.py einrichten            # findet den Server im WLAN
+  python3 supagent_client.py "Mein WLAN geht nicht"
+  python3 supagent_client.py --datei fragen.txt    # viele Fragen auf einmal
   ```
 - **Eigene Programme**: HTTP-Schnittstelle, beschrieben unter `http://<server>:8000/openapi.json`.
 

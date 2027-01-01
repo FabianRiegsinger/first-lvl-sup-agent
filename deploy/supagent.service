@@ -1,4 +1,4 @@
-# Nach /etc/systemd/system/supagent.service kopieren. Annahme: Projekt liegt in /opt/supagent mit .venv
+# Wird von install-ubuntu.sh nach /etc/systemd/system kopiert.
 [Unit]
 Description=First-Level-Support-Agent
 After=network-online.target ollama.service
@@ -13,6 +13,8 @@ Restart=always
 RestartSec=5
 NoNewPrivileges=true
 ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
 ReadWritePaths=/opt/supagent/data
 
 [Install]

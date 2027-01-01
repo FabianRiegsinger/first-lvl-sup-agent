@@ -2,11 +2,11 @@
 name = "supagent"
 version = "0.1.0"
 description = "First-Level-Support-Agent für das lokale Netz"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn>=0.30",
-  "scikit-learn>=1.10",
+  "scikit-learn>=1.5",
   "numpy>=1.26",
   "httpx>=0.27",
   "psutil>=6",
@@ -20,7 +20,7 @@ supagent = "supagent.cli:main"
 requires = ["setuptools>=70"]
 build-backend = "setuptools.build_meta"
 [tool.setuptools]
-packages = ["supagent"]
-package-data = { supagent = ["static/*"] }
+packages = ["supagent", "supagent.static"]
+package-data = { "supagent.static" = ["*"] }
 [tool.pytest.ini_options]
 testpaths = ["tests"]
