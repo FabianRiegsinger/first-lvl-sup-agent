@@ -4,6 +4,7 @@ Trainiert werden aus der Wissensdatenbank zwei kleine Modelle:
 - ein Klassifikator als Ersatz und zweite Meinung zu Qwen,
 - eine Kalibrierung, die aus Ähnlichkeitswerten die Wahrscheinlichkeit macht, dass der Treffer stimmt.
 """
+import inspect
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -16,6 +17,9 @@ from sklearn.linear_model import LogisticRegression
 from .config import Config
 from .db import Db
 from .llm import Llm, LlmUnavailable
+
+# Gleiche Regularisierung, neuer Name ab scikit-learn 1.10. Ubuntu 22.04 (Python 3.10) bekommt eine ältere Fassung.
+STRENGTH = {"alpha": 0.1} if "alpha" in inspect.signature(LogisticRegression).parameters else {"C": 10}
 
 MIN_CASES = 20  # so viele echte Fragen mit bekanntem Ergebnis braucht die Kalibrierung
 
@@ -65,7 +69,7 @@ class Index:
 
     def _fit(self, mode, rows, kb_rows, labels, cases, case_rows):
         self.vectors[mode] = rows[kb_rows]
-        self.classifier[mode] = LogisticRegression(alpha=0.1, max_iter=2000, class_weight="balanced").fit(rows, labels)
+        self.classifier[mode] = LogisticRegression(**STRENGTH, max_iter=2000, class_weight="balanced").fit(rows, labels)
         X, y = [], []
         for i, case in enumerate(cases):
             order, _, feats = self._rank(self._similar(mode, case_rows[i:i + 1]))
@@ -77,7 +81,7 @@ class Index:
             X.append(feats); y.append(int(hit))
         if len(y) < MIN_CASES or len(set(y)) < 2:
             X, y = self._leave_out(mode)
-        self.calibration[mode] = LogisticRegression(alpha=0.1, max_iter=2000).fit(np.array(X), y)
+        self.calibration[mode] = LogisticRegression(**STRENGTH, max_iter=2000).fit(np.array(X), y)
 
     def _similar(self, mode, query) -> np.ndarray:
         sim = self.vectors[mode] @ query.T
