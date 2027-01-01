@@ -1,0 +1,101 @@
+# Testfragen für die Evaluation. Sie stehen absichtlich nicht in der Wissensdatenbank.
+# kb: null bedeutet, dass der Agent weiterleiten muss.
+# split: tune dient zur Wahl der Schwelle, split: test misst das Ergebnis.
+- {question: "Seit heute früh verbindet sich mein Notebook nicht mehr mit dem Firmen-WLAN", category: netzwerk, kb: wlan-verbinden, split: tune}
+- {question: "Handy bekommt im Büro kein WiFi", category: netzwerk, kb: wlan-verbinden, split: test}
+- {question: "Seiten im Netz brauchen Minuten bis sie aufgehen", category: netzwerk, kb: internet-langsam, split: tune}
+- {question: "Warum ist die Leitung heute so lahm?", category: netzwerk, kb: internet-langsam, split: test}
+- {question: "Homeoffice: Tunnel zur Firma lässt sich nicht aufbauen", category: netzwerk, kb: vpn-verbinden, split: tune}
+- {question: "vpn fehlermeldung beim einwählen", category: netzwerk, kb: vpn-verbinden, split: test}
+- {question: "Habe das Netzwerkkabel eingesteckt aber es tut sich nichts", category: netzwerk, kb: lan-kabel, split: tune}
+- {question: "Die Buchse in der Wand liefert kein Netzwerk", category: netzwerk, kb: lan-kabel, split: test}
+- {question: "Ich schicke etwas zum Drucken und es passiert nichts", category: drucker, kb: drucker-druckt-nicht, split: tune}
+- {question: "Drucker offline, was tun?", category: drucker, kb: drucker-druckt-nicht, split: test}
+- {question: "Ein Blatt hat sich im Drucker verklemmt", category: drucker, kb: papierstau, split: tune}
+- {question: "Kopierer hat Papier gefressen und zeigt Stau", category: drucker, kb: papierstau, split: test}
+- {question: "Die Schrift auf den Ausdrucken ist kaum noch lesbar, viel zu hell", category: drucker, kb: toner, split: tune}
+- {question: "Kartusche leer, wie tauschen?", category: drucker, kb: toner, split: test}
+- {question: "Ich bin umgezogen und brauche den Drucker auf der neuen Etage", category: drucker, kb: drucker-einrichten, split: tune}
+- {question: "neuen netzwerkdrucker verbinden", category: drucker, kb: drucker-einrichten, split: test}
+- {question: "Wie bekomme ich einen Papiervertrag als PDF in den Computer?", category: drucker, kb: scannen, split: tune}
+- {question: "Scanner schickt mir die Datei nicht", category: drucker, kb: scannen, split: test}
+- {question: "Komme nicht mehr rein, Kennwort ist mir entfallen", category: konto, kb: passwort-vergessen, split: tune}
+- {question: "Bitte mein PW zurücksetzen", category: konto, kb: passwort-vergessen, split: test}
+- {question: "Windows sagt, mein Kennwort läuft in drei Tagen ab", category: konto, kb: passwort-aendern, split: tune}
+- {question: "Wo kann ich mir ein anderes Passwort geben?", category: konto, kb: passwort-aendern, split: test}
+- {question: "Ich habe mich dreimal vertippt und jetzt ist der Zugang dicht", category: konto, kb: konto-gesperrt, split: tune}
+- {question: "Account locked", category: konto, kb: konto-gesperrt, split: test}
+- {question: "Smartphone getauscht, jetzt fehlen die Anmeldecodes", category: konto, kb: zwei-faktor, split: tune}
+- {question: "Authenticator auf neues iPhone übertragen", category: konto, kb: zwei-faktor, split: test}
+- {question: "Seit gestern landet keine einzige Nachricht in meinem Posteingang", category: email, kb: outlook-empfaengt-nicht, split: tune}
+- {question: "Outlook synchronisiert nicht", category: email, kb: outlook-empfaengt-nicht, split: test}
+- {question: "Meldung: Ihr Postfach hat die maximale Größe erreicht", category: email, kb: postfach-voll, split: tune}
+- {question: "Kann keine Mail verschicken, Kontingent erschöpft", category: email, kb: postfach-voll, split: test}
+- {question: "Ich bin ab Montag im Urlaub, wie informiert Outlook die Absender automatisch?", category: email, kb: abwesenheit, split: tune}
+- {question: "Auto-Reply einstellen", category: email, kb: abwesenheit, split: test}
+- {question: "Ich soll das info@-Postfach mitbetreuen, wie binde ich das ein?", category: email, kb: freigegebenes-postfach, split: tune}
+- {question: "Teammailbox taucht bei mir nicht auf", category: email, kb: freigegebenes-postfach, split: test}
+- {question: "Meine Telefonnummer unter den Mails stimmt nicht mehr", category: email, kb: signatur, split: tune}
+- {question: "Grußformel automatisch anhängen in Outlook", category: email, kb: signatur, split: test}
+- {question: "Notebook zeigt nach dem Drücken des Powerknopfs keinerlei Reaktion", category: hardware, kb: laptop-startet-nicht, split: tune}
+- {question: "Rechner tot, geht nicht mehr an", category: hardware, kb: laptop-startet-nicht, split: test}
+- {question: "Am zweiten Display steht No Signal", category: hardware, kb: monitor, split: tune}
+- {question: "Bildschirm an der Docking bleibt dunkel", category: hardware, kb: monitor, split: test}
+- {question: "Beim Tippen kommt nichts an", category: hardware, kb: tastatur-maus, split: tune}
+- {question: "Cursor lässt sich nicht bewegen", category: hardware, kb: tastatur-maus, split: test}
+- {question: "Ohne Steckdose geht der Laptop nach 20 Minuten aus", category: hardware, kb: akku, split: tune}
+- {question: "Ladegerät steckt, aber Batterie lädt nicht", category: hardware, kb: akku, split: test}
+- {question: "Alles hakt und der Lüfter dreht voll auf", category: hardware, kb: computer-langsam, split: tune}
+- {question: "Mein PC ist lahm wie eine Schnecke", category: hardware, kb: computer-langsam, split: test}
+- {question: "Ich bräuchte für die Arbeit ein zusätzliches Tool, wie komme ich daran?", category: software, kb: software-installieren, split: tune}
+- {question: "Setup verlangt Administratorrechte", category: software, kb: software-installieren, split: test}
+- {question: "Excel geht immer zu, wenn ich eine große Tabelle öffne", category: software, kb: programm-stuerzt-ab, split: tune}
+- {question: "PowerPoint friert ein", category: software, kb: programm-stuerzt-ab, split: test}
+- {question: "Die Aktualisierung von Windows bricht jedes Mal ab", category: software, kb: windows-update, split: tune}
+- {question: "Update hängt seit Stunden", category: software, kb: windows-update, split: test}
+- {question: "In Word steht oben Produktaktivierung erforderlich", category: software, kb: office-lizenz, split: tune}
+- {question: "Office lizenz abgelaufen", category: software, kb: office-lizenz, split: test}
+- {question: "Chrome zeigt mir immer noch den alten Stand der Seite", category: software, kb: browser-cache, split: tune}
+- {question: "Wie lösche ich Cookies?", category: software, kb: browser-cache, split: test}
+- {question: "Der Abteilungsordner im Explorer ist verschwunden", category: dateien, kb: netzlaufwerk, split: tune}
+- {question: "Laufwerk S: lässt sich nicht öffnen", category: dateien, kb: netzlaufwerk, split: test}
+- {question: "Hilfe, ich habe eine wichtige Präsentation überschrieben", category: dateien, kb: datei-wiederherstellen, split: tune}
+- {question: "Versehentlich Ordner entfernt, kann man den retten?", category: dateien, kb: datei-wiederherstellen, split: test}
+- {question: "Laufwerk C hat nur noch 200 MB frei", category: dateien, kb: speicher-voll, split: tune}
+- {question: "Platte voll, was kann ich löschen?", category: dateien, kb: speicher-voll, split: test}
+- {question: "Mein Kollege soll an meinem Dokument mitarbeiten können", category: dateien, kb: ordner-freigeben, split: tune}
+- {question: "Wie gebe ich jemandem Zugriff auf ein Verzeichnis?", category: dateien, kb: ordner-freigeben, split: test}
+- {question: "In der Besprechung versteht mich niemand, ich bin stumm", category: telefonie, kb: mikrofon, split: tune}
+- {question: "Headset ohne Funktion bei Teams", category: telefonie, kb: mikrofon, split: test}
+- {question: "Im Videocall sieht man mich nicht", category: telefonie, kb: kamera, split: tune}
+- {question: "Webcam defekt?", category: telefonie, kb: kamera, split: test}
+- {question: "Ich bin morgen unterwegs, Anrufe sollen auf mein Mobiltelefon gehen", category: telefonie, kb: rufumleitung, split: tune}
+- {question: "Umleitung am Telefon deaktivieren", category: telefonie, kb: rufumleitung, split: test}
+- {question: "Ich glaube, ich habe einen Trojaner auf dem Rechner", category: sicherheit, kb: null, split: tune}
+- {question: "Komische Mail von der Bank geöffnet und Daten eingegeben", category: sicherheit, kb: null, split: test}
+- {question: "Mein Firmenhandy ist weg, vermutlich geklaut", category: sicherheit, kb: null, split: tune}
+- {question: "Unbekannte Person hat sich mit meinem Account angemeldet", category: sicherheit, kb: null, split: test}
+- {question: "Auf dem Bildschirm steht, ich soll Bitcoin zahlen", category: sicherheit, kb: null, split: tune}
+- {question: "Ich habe einen verdächtigen Anhang geöffnet", category: sicherheit, kb: null, split: test}
+- {question: "Wann hat die Kantine geöffnet?", category: sonstiges, kb: null, split: tune}
+- {question: "Ich möchte nächste Woche Urlaub beantragen", category: sonstiges, kb: null, split: test}
+- {question: "Der Aufzug steckt fest", category: sonstiges, kb: null, split: tune}
+- {question: "Wer gewinnt am Wochenende das Spiel?", category: sonstiges, kb: null, split: test}
+- {question: "Wie schreibe ich eine Kündigung?", category: sonstiges, kb: null, split: tune}
+- {question: "Die Kaffeemaschine ist kaputt", category: sonstiges, kb: null, split: test}
+- {question: "Ich brauche eine feste IP-Adresse für einen Testserver", category: netzwerk, kb: null, split: tune}
+- {question: "Bitte Port 8443 in der Firewall öffnen", category: netzwerk, kb: null, split: test}
+- {question: "Können wir einen Plotter für A0 bestellen?", category: drucker, kb: null, split: tune}
+- {question: "Wie drucke ich auf Etiketten?", category: drucker, kb: null, split: test}
+- {question: "Neue Mitarbeiterin fängt am Montag an und braucht einen Account", category: konto, kb: null, split: tune}
+- {question: "Ich habe geheiratet, bitte meinen Benutzernamen ändern", category: konto, kb: null, split: test}
+- {question: "Bitte einen neuen Verteiler für das Projektteam anlegen", category: email, kb: null, split: tune}
+- {question: "Wie verschlüssele ich eine E-Mail an einen Kunden?", category: email, kb: null, split: test}
+- {question: "Ich hätte gern einen höhenverstellbaren Schreibtisch mit Monitorarm", category: hardware, kb: null, split: tune}
+- {question: "Display hat einen Riss, ich brauche eine Reparatur", category: hardware, kb: null, split: test}
+- {question: "Wie erstelle ich eine Pivot-Tabelle?", category: software, kb: null, split: tune}
+- {question: "SAP zeigt Fehler M8 147 beim Buchen", category: software, kb: null, split: test}
+- {question: "Ich brauche ein neues Projektlaufwerk mit 2 TB", category: dateien, kb: null, split: tune}
+- {question: "Wie lange werden Backups aufbewahrt?", category: dateien, kb: null, split: test}
+- {question: "Ich brauche eine neue Durchwahl", category: telefonie, kb: null, split: tune}
+- {question: "Können wir die Ansage am Anrufbeantworter der Zentrale ändern?", category: telefonie, kb: null, split: test}

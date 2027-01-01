@@ -1,0 +1,5 @@
+.git
+data
+.env
+config/config.yaml
+.venv

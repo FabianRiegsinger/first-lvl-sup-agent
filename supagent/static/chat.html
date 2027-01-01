@@ -1,0 +1,12 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT-Support</title><link rel="stylesheet" href="/static/style.css">
+<main class="chat"><h1>IT-Support</h1>
+<form id="join" class="card" hidden style="margin-top:20px">
+<h2>Gerät anmelden</h2><span class="muted">Den Anmeldecode bekommst du von deiner IT. Du brauchst ihn nur einmal.</span>
+<label for="code">Anmeldecode</label><input id="code" required autocomplete="off">
+<label for="name">Name des Geräts</label><input id="name" required maxlength="80">
+<label for="contact">E-Mail für Rückfragen (optional)</label><input id="contact" type="email">
+<p><button class="primary">Anmelden</button> <span id="joinerr" class="bad" role="alert"></span></p></form>
+<div id="log" role="log" aria-live="polite"></div>
+<form id="ask" hidden><input id="q" aria-label="Deine Frage" placeholder="Was funktioniert nicht?" required minlength="3" maxlength="2000" autocomplete="off"><button class="primary">Senden</button></form>
+</main><script src="/static/chat.js"></script></html>

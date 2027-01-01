@@ -1,0 +1,19 @@
+# Nach /etc/systemd/system/supagent.service kopieren. Annahme: Projekt liegt in /opt/supagent mit .venv
+[Unit]
+Description=First-Level-Support-Agent
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=supagent
+WorkingDirectory=/opt/supagent
+EnvironmentFile=-/opt/supagent/.env
+ExecStart=/opt/supagent/.venv/bin/supagent serve
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/supagent/data
+
+[Install]
+WantedBy=multi-user.target
