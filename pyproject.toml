@@ -2,7 +2,7 @@
 name = "supagent"
 version = "0.1.0"
 description = "First-Level-Support-Agent für das lokale Netz"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn>=0.30",

@@ -25,7 +25,7 @@ docker compose exec agent supagent codes           # Anmeldecode und Dashboard-Z
 
 ### Ohne Docker (Linux, macOS, Windows)
 
-Voraussetzung: Python ab 3.11 und [Ollama](https://ollama.com).
+Voraussetzung: Python ab 3.12 und [Ollama](https://ollama.com).
 
 ```sh
 ollama pull qwen3:1.7b
