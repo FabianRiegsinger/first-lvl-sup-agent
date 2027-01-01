@@ -1,0 +1,77 @@
+# Vorlage. Kopieren nach config/config.yaml (wird nicht eingecheckt) und anpassen.
+# Das SMTP-Passwort gehört in die Umgebungsvariable SUPAGENT_SMTP_PASSWORD, nicht hierher.
+data_dir: data
+retention_days: 180
+
+server:
+  name: Support-Agent
+  host: 0.0.0.0
+  port: 8000
+  discovery_port: 8477
+  # tls_cert: config/server.crt
+  # tls_key: config/server.key
+  questions_per_minute: 30
+
+llm:
+  enabled: true
+  url: http://127.0.0.1:11434
+  classify_model: qwen3:1.7b
+  embed_model: qwen3-embedding:0.6b
+  timeout_s: 20
+  max_wait_s: 4           # bei Andrang so lange auf Qwen warten, dann ordnet der trainierte Agent zu
+
+agent:
+  threshold: 0.7          # ab dieser Sicherheit antwortet der Agent selbst
+  mismatch_penalty: 0.15  # Zuschlag, wenn Kategorie und Treffer nicht zusammenpassen
+  target_precision: 0.95  # Ziel für die empfohlene Schwelle in der Evaluation
+  cases_file: wissen/testfragen.yaml  # Fragen mit bekanntem Ergebnis
+
+mail:
+  # host: smtp.example.org
+  port: 587
+  security: starttls      # starttls, ssl oder none
+  # user: support-agent@example.org
+  sender: support-agent@example.org
+  recipients: []          # z. B. [support@example.org, vertretung@example.org]
+  routing: {}             # z. B. {sicherheit: [it-sicherheit@example.org]}
+
+categories:
+  netzwerk:
+    description: WLAN, LAN, VPN, Internetzugang.
+  drucker:
+    description: Drucken, Scannen, Papierstau, Toner.
+  konto:
+    description: Anmeldung, Passwort, gesperrtes Konto, Zwei-Faktor, Berechtigungen.
+  email:
+    description: Outlook, Postfach, Kalender, Abwesenheitsnotiz, Mailversand.
+  hardware:
+    description: Laptop, Monitor, Tastatur, Maus, Akku, Dockingstation, neue Geräte.
+  software:
+    description: Programme installieren, Abstürze, Updates, Lizenzen, Office, Browser.
+  dateien:
+    description: Netzlaufwerke, gelöschte Dateien, Wiederherstellung, Freigaben, Speicherplatz.
+  telefonie:
+    description: Telefon, Teams, Videokonferenz, Mikrofon, Kamera, Headset.
+  sicherheit:
+    description: Phishing, Virus, Schadsoftware, verlorene oder gestohlene Geräte, Datenabfluss, verdächtige Vorfälle.
+    priority: hoch
+    always_escalate: true
+    examples:
+      - Ich habe auf einen Phishing-Link geklickt
+      - Mein Laptop wurde gestohlen
+      - Der Virenscanner meldet Schadsoftware
+      - Jemand hat sich in mein Konto gehackt
+      - Ich habe mein Passwort auf einer gefälschten Seite eingegeben
+      - Alle meine Dateien sind plötzlich verschlüsselt und es wird Geld verlangt
+      - Ich habe mein Diensthandy im Zug verloren
+      - Kundendaten wurden an den falschen Empfänger geschickt
+  sonstiges:
+    description: Alles, was nicht zum IT-Support gehört oder in keine andere Kategorie passt.
+    priority: niedrig
+    examples:
+      - Was gibt es heute in der Kantine
+      - Wie viele Urlaubstage habe ich noch
+      - Wann kommt meine Gehaltsabrechnung
+      - Die Heizung im Büro ist kalt
+      - Wie wird das Wetter morgen
+      - Wo kann ich mein Auto parken

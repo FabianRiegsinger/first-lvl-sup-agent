@@ -5,13 +5,18 @@ Diese Datei zeigt den aktuellen Stand und wird mit jedem Arbeitsschritt zusammen
 | Schritt | Stand |
 |---|---|
 | Projektordner und Fortschrittsdatei | erledigt |
-| Architektur festlegen | in Arbeit |
-| Server: Klassifikation, Antwortsuche, Mail-Eskalation | offen |
-| Client für verschiedene Geräte | offen |
-| Dashboard und Metriken | offen |
-| Evaluation | offen |
-| Tests, Probelauf, Installation | offen |
+| Architektur festlegen | erledigt |
+| Server: Klassifikation mit Qwen, Antwortsuche, Mail-Eskalation | erledigt |
+| Clients: Browser und Kommandozeile | erledigt |
+| Dashboard und Metriken | erledigt |
+| Evaluation | erledigt |
+| Tests und Probelauf mit echten Qwen-Modellen | erledigt |
+| Echtes Wissen einpflegen | offen, braucht Inhalte |
+| Mailserver und Empfänger eintragen | offen, braucht Zugangsdaten |
+| Auf dem Zielserver installieren | offen |
 
 ## Protokoll
 
 - **2027-01-01**: Projekt angelegt.
+- **2027-01-01**: Qwen als erste Stufe eingebaut, drei Modelle verglichen, `qwen3:1.7b` gewählt ([Zahlen](../docs/architektur.md#modellvergleich)).
+- **2027-01-01**: Server, Clients, Dashboard, Evaluation und Tests fertig. Probelauf mit Testmail-Server, Ausfall von Qwen und gleichzeitigen Anfragen bestanden.

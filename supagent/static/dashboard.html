@@ -1,0 +1,8 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support-Agent: Dashboard</title><link rel="stylesheet" href="/static/style.css">
+<main><div class="bar"><h1 id="title">Support-Agent</h1><span class="gap"></span><button id="logout" hidden>Abmelden</button></div>
+<form id="login" class="card" hidden style="margin-top:20px;max-width:420px"><label for="token">Zugangscode</label><input id="token" type="password" required autocomplete="current-password" style="width:100%">
+<p><button class="primary">Öffnen</button> <span id="loginerr" class="bad" role="alert"></span></p><span class="muted">Der Code steht auf dem Server: <code>supagent codes</code></span></form>
+<div id="app" hidden><nav role="tablist" id="tabs"></nav><div id="error" class="notice" role="alert" hidden></div><div id="view"></div></div>
+<div id="tip" role="tooltip" hidden></div></main>
+<script src="/static/charts.js"></script><script src="/static/dashboard.js"></script></html>

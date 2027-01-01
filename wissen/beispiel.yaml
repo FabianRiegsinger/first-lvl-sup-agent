@@ -1,0 +1,280 @@
+# Beispielwissen zum Ausprobieren. Antworten an die eigene Umgebung anpassen.
+- id: wlan-verbinden
+  category: netzwerk
+  title: WLAN verbindet nicht
+  questions: [Mein WLAN geht nicht, Ich komme nicht ins WLAN, Der Laptop findet das Funknetz nicht, Die WLAN-Verbindung bricht ständig ab]
+  answer: |
+    1. WLAN am Gerät aus- und nach zehn Sekunden wieder einschalten, Flugmodus prüfen.
+    2. Das Firmennetz in den WLAN-Einstellungen entfernen und neu verbinden.
+    3. Gerät neu starten.
+- id: internet-langsam
+  category: netzwerk
+  title: Internet ist langsam
+  questions: [Das Internet ist heute total langsam, Webseiten laden ewig, Die Verbindung ist sehr träge, Downloads dauern extrem lange]
+  answer: |
+    1. Große Downloads und Synchronisierungen pausieren.
+    2. Näher an den Zugangspunkt gehen oder ein Netzwerkkabel nutzen.
+    3. VPN kurz trennen und die Geschwindigkeit vergleichen.
+- id: vpn-verbinden
+  category: netzwerk
+  title: VPN verbindet nicht
+  questions: [VPN geht nicht, Ich kann mich von zu Hause nicht mit dem VPN verbinden, Der VPN-Client zeigt einen Verbindungsfehler, Im Homeoffice keinen Zugriff auf das Firmennetz]
+  answer: |
+    1. Prüfen, ob das Internet ohne VPN funktioniert.
+    2. VPN-Programm ganz beenden und neu starten.
+    3. Die Zwei-Faktor-Anfrage am Handy bestätigen.
+- id: lan-kabel
+  category: netzwerk
+  title: Keine Verbindung über Netzwerkkabel
+  questions: [Das LAN-Kabel wird nicht erkannt, Kein Netzwerk trotz Kabel, Die Netzwerkdose am Arbeitsplatz ist tot, Ethernet zeigt nicht verbunden]
+  answer: |
+    1. Kabel an beiden Enden fest einstecken, möglichst ein anderes Kabel testen.
+    2. Eine andere Netzwerkdose oder die Dockingstation prüfen.
+    3. Gerät neu starten.
+- id: drucker-druckt-nicht
+  category: drucker
+  title: Drucker druckt nicht
+  questions: [Der Drucker reagiert nicht, Mein Druckauftrag kommt nicht raus, Dokumente bleiben in der Druckwarteschlange hängen, Der Drucker wird als offline angezeigt]
+  answer: |
+    1. Prüfen, ob der Drucker eingeschaltet ist und keine Fehlermeldung zeigt.
+    2. Alle Aufträge in der Druckwarteschlange löschen.
+    3. Drucker aus- und wieder einschalten, dann erneut drucken.
+- id: papierstau
+  category: drucker
+  title: Papierstau beheben
+  questions: [Papierstau im Drucker, Im Drucker klemmt Papier, Das Papier steckt im Gerät fest, Der Kopierer meldet Papierstau]
+  answer: |
+    1. Drucker ausschalten und die Klappen laut Anzeige öffnen.
+    2. Papier langsam in Laufrichtung herausziehen, ohne dass es reißt.
+    3. Klappen schließen und den Drucker einschalten.
+- id: toner
+  category: drucker
+  title: Toner wechseln
+  questions: [Der Toner ist leer, Ausdrucke sind blass, Streifen auf dem Papier beim Drucken, Woher bekomme ich eine neue Druckerpatrone]
+  answer: |
+    1. Die alte Kartusche entnehmen und die neue vorsichtig schütteln.
+    2. Schutzstreifen entfernen und die Kartusche einsetzen, bis sie einrastet.
+    3. Neue Kartuschen liegen im Materialschrank neben dem Drucker.
+- id: drucker-einrichten
+  category: drucker
+  title: Drucker einrichten
+  questions: [Wie füge ich einen neuen Drucker hinzu, Der Drucker fehlt in meiner Liste, Ich möchte den Drucker im dritten Stock nutzen, Druckertreiber installieren]
+  answer: |
+    1. Einstellungen > Bluetooth und Geräte > Drucker und Scanner öffnen.
+    2. "Gerät hinzufügen" wählen und den Drucker anhand des Aufklebers auswählen.
+    3. Eine Testseite drucken.
+- id: scannen
+  category: drucker
+  title: Scannen an E-Mail
+  questions: [Wie scanne ich ein Dokument ein, Der Scan kommt nicht in meinem Postfach an, Scannen an E-Mail funktioniert nicht, Papierunterlagen digitalisieren]
+  answer: |
+    1. Dokument einlegen und am Gerät "Scannen an E-Mail" wählen.
+    2. Die eigene Adresse prüfen, als Format PDF einstellen.
+    3. Kommt nichts an, den Spam-Ordner prüfen und mit weniger Seiten testen.
+- id: passwort-vergessen
+  category: konto
+  title: Passwort vergessen
+  questions: [Ich habe mein Passwort vergessen, Kennwort zurücksetzen, Ich weiß mein Windows-Passwort nicht mehr, Wie bekomme ich ein neues Passwort]
+  answer: |
+    1. Auf der Anmeldeseite "Passwort vergessen" wählen.
+    2. Die Identität mit dem zweiten Faktor bestätigen.
+    3. Ein neues Passwort mit mindestens zwölf Zeichen vergeben.
+- id: passwort-aendern
+  category: konto
+  title: Passwort ändern
+  questions: [Wie ändere ich mein Passwort, Mein Kennwort läuft bald ab, Ich soll ein neues Passwort setzen, Passwort ist abgelaufen]
+  answer: |
+    1. Strg+Alt+Entf drücken und "Kennwort ändern" wählen.
+    2. Altes und neues Passwort eingeben.
+    3. Das neue Passwort auch am Handy und im Mailprogramm eintragen.
+- id: konto-gesperrt
+  category: konto
+  title: Konto gesperrt
+  questions: [Mein Konto ist gesperrt, Zu viele falsche Anmeldeversuche, Mein Account wurde blockiert, Anmeldung nicht möglich weil das Konto deaktiviert ist]
+  answer: |
+    1. 15 Minuten warten, die Sperre löst sich dann selbst.
+    2. Auf dem Handy gespeicherte alte Passwörter aktualisieren, sie lösen die Sperre oft aus.
+    3. Danach mit dem richtigen Passwort anmelden.
+- id: zwei-faktor
+  category: konto
+  title: Zwei-Faktor-App auf neuem Handy einrichten
+  questions: [Ich habe ein neues Handy und die Authenticator-App geht nicht, Zwei-Faktor neu einrichten, Der Code aus der App wird nicht angenommen, MFA auf anderes Smartphone umziehen]
+  answer: |
+    1. Im Kontoportal unter "Sicherheitsinformationen" anmelden.
+    2. "Methode hinzufügen" wählen und den QR-Code mit dem neuen Handy scannen.
+    3. Das alte Gerät aus der Liste entfernen. Uhrzeit am Handy auf automatisch stellen.
+- id: outlook-empfaengt-nicht
+  category: email
+  title: Outlook empfängt keine E-Mails
+  questions: [Ich bekomme keine Mails mehr, Outlook aktualisiert sich nicht, Im Posteingang kommt nichts Neues an, Outlook zeigt getrennt an]
+  answer: |
+    1. Unten in Outlook prüfen, ob "Verbunden" steht, sonst unter Senden/Empfangen "Offline arbeiten" ausschalten.
+    2. Junk-Ordner und Regeln prüfen.
+    3. Outlook neu starten.
+- id: postfach-voll
+  category: email
+  title: Postfach ist voll
+  questions: [Mein Postfach ist voll, Ich kann nichts senden weil das Speicherlimit erreicht ist, Mailbox-Größe überschritten, E-Mails archivieren]
+  answer: |
+    1. Ordner "Gelöschte Elemente" und "Junk" leeren.
+    2. Nach Größe sortieren und große Anhänge speichern und löschen.
+    3. Alte Mails ins Online-Archiv verschieben.
+- id: abwesenheit
+  category: email
+  title: Abwesenheitsnotiz einrichten
+  questions: [Wie stelle ich eine Abwesenheitsnotiz ein, Automatische Antwort im Urlaub, Out-of-Office aktivieren, Urlaubsmeldung in Outlook]
+  answer: |
+    1. In Outlook Datei > Automatische Antworten öffnen.
+    2. Zeitraum festlegen und Text für intern und extern eingeben.
+    3. Mit OK speichern.
+- id: freigegebenes-postfach
+  category: email
+  title: Gemeinsames Postfach hinzufügen
+  questions: [Wie öffne ich ein Teampostfach, Freigegebenes Postfach in Outlook einbinden, Ich sehe das gemeinsame Postfach nicht, Shared Mailbox hinzufügen]
+  answer: |
+    1. In Outlook Datei > Kontoeinstellungen > Konto doppelt anklicken.
+    2. Weitere Einstellungen > Erweitert > Hinzufügen wählen und den Postfachnamen eingeben.
+    3. Outlook neu starten.
+- id: signatur
+  category: email
+  title: E-Mail-Signatur ändern
+  questions: [Wie ändere ich meine Signatur, Signatur in Outlook anlegen, Meine Fußzeile in Mails ist veraltet, Automatische Unterschrift unter E-Mails]
+  answer: |
+    1. In Outlook Datei > Optionen > E-Mail > Signaturen öffnen.
+    2. Signatur bearbeiten und für neue Nachrichten und Antworten auswählen.
+- id: laptop-startet-nicht
+  category: hardware
+  title: Laptop startet nicht
+  questions: [Mein Laptop geht nicht an, Der Computer fährt nicht hoch, Bildschirm bleibt beim Einschalten schwarz, PC reagiert nicht auf den Einschaltknopf]
+  answer: |
+    1. Netzteil anschließen und zehn Minuten laden.
+    2. Den Einschaltknopf 20 Sekunden gedrückt halten, loslassen und neu einschalten.
+    3. Dockingstation und alle Geräte abziehen und erneut versuchen.
+- id: monitor
+  category: hardware
+  title: Externer Monitor wird nicht erkannt
+  questions: [Der zweite Bildschirm bleibt schwarz, Monitor wird nicht erkannt, Kein Signal am externen Display, Dockingstation zeigt kein Bild]
+  answer: |
+    1. Kabel an Monitor und Laptop neu einstecken, Eingang am Monitor prüfen.
+    2. Windows-Taste+P drücken und "Erweitern" wählen.
+    3. Dockingstation eine Minute vom Strom trennen.
+- id: tastatur-maus
+  category: hardware
+  title: Tastatur oder Maus reagiert nicht
+  questions: [Meine Maus funktioniert nicht, Die Tastatur reagiert nicht mehr, Der Mauszeiger bewegt sich nicht, Funkmaus verbindet sich nicht]
+  answer: |
+    1. Batterien wechseln oder das Gerät laden.
+    2. Den USB-Empfänger in einen anderen Anschluss stecken.
+    3. Bluetooth-Geräte entfernen und neu koppeln.
+- id: akku
+  category: hardware
+  title: Laptop-Akku hält nicht lange
+  questions: [Der Akku ist sofort leer, Mein Notebook lädt nicht, Laptop hält ohne Strom nur kurz, Batterie wird nicht geladen]
+  answer: |
+    1. Ein anderes Netzteil und eine andere Steckdose testen.
+    2. Bildschirmhelligkeit senken und den Energiesparmodus einschalten.
+    3. Hält der Akku weniger als eine Stunde, ist ein Austausch nötig.
+- id: computer-langsam
+  category: hardware
+  title: Computer ist langsam
+  questions: [Mein Rechner ist extrem langsam, Der PC hängt ständig, Der Laptop braucht ewig für alles, Lüfter laut und alles ruckelt]
+  answer: |
+    1. Computer neu starten, nicht nur zuklappen.
+    2. Im Task-Manager Programme mit hoher Auslastung beenden.
+    3. Mindestens zehn Gigabyte Speicherplatz freihalten.
+- id: software-installieren
+  category: software
+  title: Programm installieren
+  questions: [Wie installiere ich neue Software, Ich brauche ein Programm und habe keine Adminrechte, Wo finde ich das Softwareportal, Anwendung nachinstallieren]
+  answer: |
+    1. Das Softwareportal über das Startmenü öffnen.
+    2. Programm suchen und "Installieren" wählen, Adminrechte sind nicht nötig.
+    3. Fehlt das Programm, über das Portal eine Freigabe beantragen.
+- id: programm-stuerzt-ab
+  category: software
+  title: Programm stürzt ab
+  questions: [Excel stürzt ständig ab, Die Anwendung reagiert nicht, Word schließt sich von selbst, Programm friert beim Öffnen ein]
+  answer: |
+    1. Programm über den Task-Manager beenden und neu öffnen.
+    2. Verfügbare Updates installieren und neu starten.
+    3. Office-Programme mit gedrückter Strg-Taste im abgesicherten Modus starten und Add-ins ausschalten.
+- id: windows-update
+  category: software
+  title: Windows-Update schlägt fehl
+  questions: [Windows Update funktioniert nicht, Das Update bleibt bei 30 Prozent hängen, Fehler bei der Installation von Updates, Updates werden immer wieder neu angeboten]
+  answer: |
+    1. Netzteil anschließen und mindestens 20 Gigabyte frei machen.
+    2. Computer neu starten und die Updatesuche erneut ausführen.
+    3. Das Update über Nacht laufen lassen.
+- id: office-lizenz
+  category: software
+  title: Office verlangt eine Aktivierung
+  questions: [Office zeigt nicht lizenziertes Produkt, Word verlangt eine Aktivierung, Meine Office-Lizenz ist abgelaufen, Excel ist schreibgeschützt wegen fehlender Lizenz]
+  answer: |
+    1. In Word Datei > Konto öffnen und abmelden.
+    2. Mit dem Firmenkonto neu anmelden.
+    3. Alle Office-Programme schließen und neu öffnen.
+- id: browser-cache
+  category: software
+  title: Webseite wird im Browser falsch angezeigt
+  questions: [Eine Webseite wird nicht richtig dargestellt, Browser-Cache leeren, Cookies löschen, Im Browser erscheint eine alte Version der Seite]
+  answer: |
+    1. Strg+F5 drücken, um die Seite neu zu laden.
+    2. Strg+Umschalt+Entf drücken und Cache und Cookies löschen.
+    3. Die Seite in einem anderen Browser testen.
+- id: netzlaufwerk
+  category: dateien
+  title: Netzlaufwerk fehlt
+  questions: [Mein Netzlaufwerk ist weg, Laufwerk P wird nicht angezeigt, Ich komme nicht auf den gemeinsamen Ordner, Netzlaufwerk verbinden]
+  answer: |
+    1. Außerhalb des Büros zuerst das VPN verbinden.
+    2. Im Explorer "Dieser PC" > "Netzlaufwerk verbinden" wählen und den Pfad eingeben.
+    3. Computer neu starten, falls das Laufwerk rot markiert ist.
+- id: datei-wiederherstellen
+  category: dateien
+  title: Gelöschte Datei wiederherstellen
+  questions: [Ich habe aus Versehen eine Datei gelöscht, Datei wiederherstellen, Mein Dokument ist verschwunden, Alte Version einer Datei zurückholen]
+  answer: |
+    1. Zuerst im Papierkorb nachsehen.
+    2. Auf dem Netzlaufwerk den Ordner rechts anklicken und "Vorgängerversionen" öffnen.
+    3. Die passende Version auswählen und in einen neuen Ordner kopieren.
+- id: speicher-voll
+  category: dateien
+  title: Festplatte ist voll
+  questions: [Meine Festplatte ist voll, Kein Speicherplatz mehr auf Laufwerk C, Wie schaffe ich Platz auf dem Computer, Zu wenig Speicher zum Speichern der Datei]
+  answer: |
+    1. Papierkorb und Downloads leeren.
+    2. Einstellungen > System > Speicher öffnen und temporäre Dateien entfernen.
+    3. Große Dateien auf das Netzlaufwerk verschieben.
+- id: ordner-freigeben
+  category: dateien
+  title: Ordner für Kollegen freigeben
+  questions: [Wie teile ich einen Ordner mit Kollegen, Datei für andere freigeben, Kollegin soll Zugriff auf meine Dateien bekommen, Freigabelink erstellen]
+  answer: |
+    1. Ordner in der Cloudablage rechts anklicken und "Freigeben" wählen.
+    2. Namen eingeben und festlegen, ob Bearbeiten erlaubt ist.
+    3. Auf "Senden" klicken.
+- id: mikrofon
+  category: telefonie
+  title: Mikrofon in der Besprechung geht nicht
+  questions: [Die anderen hören mich in Teams nicht, Mein Headset wird nicht erkannt, Kein Ton in der Videokonferenz, Mikrofon funktioniert nicht]
+  answer: |
+    1. In Teams Einstellungen > Geräte öffnen und das richtige Headset auswählen.
+    2. Stummschaltung am Kabel und in Teams prüfen.
+    3. Headset neu einstecken und einen Testanruf machen.
+- id: kamera
+  category: telefonie
+  title: Kamera in der Besprechung geht nicht
+  questions: [Meine Webcam zeigt kein Bild, Kamera wird in Teams nicht gefunden, Die anderen sehen mich nicht im Meeting, Video bleibt schwarz]
+  answer: |
+    1. Die Abdeckung der Kamera öffnen.
+    2. Andere Programme schließen, die die Kamera nutzen.
+    3. In den Windows-Einstellungen unter Datenschutz den Kamerazugriff erlauben.
+- id: rufumleitung
+  category: telefonie
+  title: Rufumleitung einrichten
+  questions: [Wie leite ich mein Telefon um, Anrufe aufs Handy weiterleiten, Rufumleitung ausschalten, Telefon an die Kollegin umstellen]
+  answer: |
+    1. In Teams Einstellungen > Anrufe öffnen.
+    2. "Anrufe weiterleiten" wählen und das Ziel eingeben.
+    3. Zum Ausschalten "Anrufe klingeln bei mir" wählen.

@@ -1,0 +1,31 @@
+# Für Linux-Server. Das Host-Netz ist nötig, damit Clients den Server im WLAN finden.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    network_mode: host
+    environment:
+      OLLAMA_HOST: 127.0.0.1:11434   # nur für den Agenten, nicht im WLAN sichtbar
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+  modelle:   # lädt die freien Qwen-Modelle beim ersten Start
+    image: ollama/ollama:latest
+    network_mode: host
+    depends_on: [ollama]
+    environment: {OLLAMA_HOST: "127.0.0.1:11434"}
+    entrypoint: ["sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull qwen3:1.7b && ollama pull qwen3-embedding:0.6b"]
+    restart: on-failure
+  agent:
+    build: .
+    network_mode: host
+    depends_on: [ollama]
+    environment:
+      TZ: Europe/Berlin
+      SUPAGENT_SMTP_PASSWORD: ${SUPAGENT_SMTP_PASSWORD:-}
+    volumes:
+      - ./config:/app/config:ro
+      - ./wissen:/app/wissen:ro
+      - daten:/app/data
+    restart: unless-stopped
+volumes:
+  ollama:
+  daten:
