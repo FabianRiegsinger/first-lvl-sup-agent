@@ -1,6 +1,7 @@
 import json
 import shutil
 import smtplib
+import threading
 import time
 from pathlib import Path
 
@@ -153,10 +154,39 @@ class FakeSmtp:
         FakeSmtp.sent.append(m)
 
 
+def stop_worker(web):
+    """Der Server verschickt im Hintergrund selbst; der Test steuert den Versand allein."""
+    web.app.state.worker.stop()
+    web.app.state.worker.join(5)
+    assert not web.app.state.worker.is_alive()
+
+
+def test_simultaneous_delivery_sends_each_mail_once(web, cfg, db, monkeypatch):
+    both_read = threading.Barrier(2)
+    FakeSmtp.sent, FakeSmtp.fail = [], False
+    monkeypatch.setattr(mail, "connect", lambda c: FakeSmtp())
+    ask(web, key(web, cfg), "Wann hat die Kantine geöffnet?")
+    stop_worker(web)
+    cfg.mail.host = "smtp.example.org"
+    original = db.all
+
+    def read_together(sql, *args):
+        rows = original(sql, *args)
+        if "FROM outbox WHERE state='pending'" in sql:
+            both_read.wait(5)
+        return rows
+    monkeypatch.setattr(db, "all", read_together)
+    threads = [threading.Thread(target=mail.Worker(cfg, db).deliver) for _ in range(2)]
+    [t.start() for t in threads]
+    [t.join(10) for t in threads]
+    assert sorted(m["To"] for m in FakeSmtp.sent) == ["a@example.org", "b@example.org"]
+
+
 def test_mail_retries_until_sent(web, cfg, db, monkeypatch):
     monkeypatch.setattr(mail, "connect", lambda c: FakeSmtp())
     FakeSmtp.sent, FakeSmtp.fail = [], True
     ask(web, key(web, cfg), "Zeile eins\nBcc: boese@example.org\nKantine")
+    stop_worker(web)
     cfg.mail.host = "smtp.example.org"
     w = mail.Worker(cfg, db)
     w.deliver()
@@ -173,6 +203,7 @@ def test_mail_waits_until_recipients_are_configured(web, cfg, db, monkeypatch):
     monkeypatch.setattr(mail, "connect", lambda c: FakeSmtp())
     FakeSmtp.sent, FakeSmtp.fail, cfg.mail.recipients = [], False, []
     ask(web, key(web, cfg), "Wann hat die Kantine geöffnet?")
+    stop_worker(web)
     w = mail.Worker(cfg, db)
     w.deliver()
     assert FakeSmtp.sent == []

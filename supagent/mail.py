@@ -103,6 +103,11 @@ class Worker(threading.Thread):
                 recipients = self.cfg.recipients_for(ticket["category"] if ticket else "sonstiges")
                 if not recipients:
                     continue
+            # Zeile beanspruchen, damit zwei gleichzeitige Durchläufe sie nicht doppelt senden.
+            # Stürzt der Versand ab, wird sie nach fünf Minuten wieder fällig.
+            if not self.db.run("UPDATE outbox SET next_try=? WHERE id=? AND state='pending' AND next_try=?",
+                               time.time() + 300, row["id"], row["next_try"]):
+                continue
             try:
                 with connect(self.cfg) as smtp:
                     for recipient in recipients:
