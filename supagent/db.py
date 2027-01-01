@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS clients(
   created_at REAL NOT NULL, last_seen REAL, last_ip TEXT, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS kb(
   id TEXT PRIMARY KEY, category TEXT NOT NULL, title TEXT NOT NULL, answer TEXT NOT NULL,
-  questions TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, updated_at REAL NOT NULL);
+  questions TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, updated_at REAL NOT NULL,
+  source TEXT, draft INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS tickets(
   id TEXT PRIMARY KEY, client_id TEXT NOT NULL REFERENCES clients(id), created_at REAL NOT NULL,
   question TEXT NOT NULL, contact TEXT, meta TEXT NOT NULL,
@@ -43,6 +44,10 @@ class Db:
         self._con.execute("PRAGMA journal_mode=WAL")
         self._con.execute("PRAGMA foreign_keys=ON")
         self._con.executescript(SCHEMA)
+        columns = {r["name"] for r in self.all("PRAGMA table_info(kb)")}
+        for name, kind in (("source", "TEXT"), ("draft", "INTEGER NOT NULL DEFAULT 0")):
+            if name not in columns:  # Datenbank aus Version 0.1.0
+                self.run(f"ALTER TABLE kb ADD COLUMN {name} {kind}")
 
     def run(self, sql: str, *args) -> int:
         with self._lock:
@@ -82,18 +87,20 @@ class Db:
         self.run("INSERT OR REPLACE INTO settings VALUES(?,?)", key, json.dumps(value))
 
     def knowledge(self, active_only=True) -> list[dict]:
-        rows = self.all("SELECT * FROM kb" + (" WHERE active=1" if active_only else "") + " ORDER BY category, title")
+        """Entwürfe gelten erst nach der Übernahme als Wissen."""
+        rows = self.all("SELECT * FROM kb" + (" WHERE active=1 AND draft=0" if active_only else "") + " ORDER BY category, title")
         for r in rows:
             r["questions"] = json.loads(r["questions"])
         return rows
 
     def save_entry(self, e: dict):
         self.run(
-            "INSERT INTO kb VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET category=excluded.category,"
+            "INSERT INTO kb(id,category,title,answer,questions,active,updated_at,source,draft) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET category=excluded.category,"
             "title=excluded.title,answer=excluded.answer,questions=excluded.questions,active=excluded.active,"
-            "updated_at=excluded.updated_at",
+            "updated_at=excluded.updated_at,source=COALESCE(excluded.source,source),draft=excluded.draft",
             e["id"], e["category"], e["title"], e["answer"].strip(),
-            json.dumps(e["questions"], ensure_ascii=False), int(e.get("active", True)), time.time())
+            json.dumps(e["questions"], ensure_ascii=False), int(e.get("active", True)), time.time(),
+            e.get("source"), int(e.get("draft", False)))
 
     def purge(self, days: int):
         if days <= 0:

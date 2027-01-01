@@ -11,6 +11,7 @@ Viele Geräte stellen Fragen an einen Server im gemeinsamen WLAN. Der Agent klas
 | `supagent/server.py` | HTTP-Schnittstelle, Anmeldung, Suche im WLAN (UDP), Hintergrundarbeiten |
 | `supagent/llm.py` | Qwen über Ollama: Klassifikation und Bedeutungsvektoren |
 | `supagent/agent.py` | Training, Suche, Entscheidung |
+| `supagent/confluence.py` | Einmaliger Import aus Confluence als Entwürfe |
 | `supagent/mail.py` | Postausgang mit Wiederholung |
 | `supagent/evaluate.py`, `metrics.py` | Testläufe und Kennzahlen |
 | `supagent/db.py` | SQLite |
@@ -21,10 +22,11 @@ Viele Geräte stellen Fragen an einen Server im gemeinsamen WLAN. Der Agent klas
 
 - **Erst Qwen, dann der trainierte Agent.** Vorgabe von Fabian.
 - **Antworten wörtlich aus der Datenbank.** So kann der Agent nichts erfinden. Der Schritt ist austauschbar (`Agent(responder=...)`), etwa gegen ein Modell, das umformuliert.
-- **Die Sicherheit ist gelernt.** Eine kleine Regression schätzt aus Ähnlichkeit und Abstand zum zweitbesten Eintrag, ob der Treffer stimmt. Sie lernt aus den `tune`-Fragen und geprüften Antworten. Unter 20 solcher Fragen leitet sie Beispiele aus dem Wissen selbst ab, dann ist sie deutlich vorsichtiger.
+- **Die Sicherheit ist gelernt.** Eine kleine Regression schätzt aus Ähnlichkeit und Abstand zum zweitbesten Eintrag, ob der Treffer stimmt. Sie lernt aus den `tune`-Fragen und geprüften Antworten. Bis 20 solcher Fragen vorliegen, gilt für das Standardmodell eine mitgelieferte Kalibrierung aus dem Beispielwissen. Bei anderen Modellen und in der Wortsuche leitet sie Beispiele aus dem Wissen selbst ab, dann ist sie deutlich vorsichtiger.
 - **Passt die Kategorie nicht zum Treffer, steigt die Schwelle** um `mismatch_penalty`. Ein hartes Ausschließen würde jeden Fehler von Qwen zu einer falschen Weitergabe machen.
 - **Heikles erkennt auch das zweite Modell.** Hält der trainierte Klassifikator eine Frage für `sicherheit`, geht sie an Menschen, selbst wenn Qwen anders entscheidet.
 - **Mails liegen zuerst in der Datenbank.** Frage und Mail werden gemeinsam gespeichert, der Versand wird bis zu achtmal versucht. Nach einem Absturz genau während des Versands kann eine Mail doppelt ankommen, verloren geht sie nicht.
+- **Confluence wird einmal gelesen, nicht live abgefragt.** Vorgabe von Fabian. Importierte Seiten sind Entwürfe, weil Antworten wörtlich ausgegeben werden und deshalb geprüft sein müssen.
 - **SQLite und ein Prozess** genügen für ein lokales Netz. Der Engpass ist Qwen.
 
 ## Modellvergleich

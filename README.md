@@ -86,11 +86,23 @@ In der Firewall des Servers müssen TCP 8000 und für die automatische Suche UDP
 
 Für Prometheus gibt es `/metrics` mit dem Dashboard-Zugang als Bearer-Token.
 
+## Wissen aus Confluence
+
+Unter "Wissen" auf "Aus Confluence übernehmen" klicken und den Link zu einer Seite oder einem Bereich eingeben. Das geht im laufenden Betrieb.
+
+- **Confluence Cloud:** E-Mail-Adresse und ein [API-Token](https://id.atlassian.com/manage-profile/security/api-tokens) eingeben.
+- **Selbst betriebenes Confluence:** nur ein persönliches Zugangstoken eingeben (Profil, "Persönliche Zugriffstoken").
+- **Öffentliche Seiten:** beide Felder leer lassen.
+
+Der Server liest die Seiten einmal ein und legt Entwürfe in der lokalen Datenbank an. Das Token wird nicht gespeichert, und Confluence wird danach nicht mehr gebraucht. Qwen schlägt zu jedem Entwurf Kategorie und Beispielfragen vor. Erst nach der Übernahme nutzt der Agent einen Eintrag. Ein zweiter Import ergänzt nur neue Einträge und überschreibt nichts.
+
+Bilder und Anhänge werden nicht übernommen, im Text steht dann `[Bild]`. Das mitgelieferte Beispielwissen lässt sich danach mit einem Klick ausschalten.
+
 ## Besser werden
 
 1. Unter "Anfragen" Antworten als richtig oder falsch markieren. Das verbessert die Einschätzung der Sicherheit.
 2. Offene Fragen lösen und ins Wissen übernehmen oder einem Eintrag zuordnen. Der Agent trainiert sofort neu.
-3. Eigene Testfragen in `wissen/testfragen.yaml` ergänzen und die Evaluation starten. Fragen mit `split: tune` stellen den Agenten ein, `split: test` misst ihn. Testfragen nie ins Wissen übernehmen, sonst ist die Messung wertlos.
+3. Eigene Testfragen (die mitgelieferten passen nur zum Beispielwissen) in `wissen/testfragen.yaml` ergänzen und die Evaluation starten. Fragen mit `split: tune` stellen den Agenten ein, `split: test` misst ihn. Testfragen nie ins Wissen übernehmen, sonst ist die Messung wertlos.
 4. Die empfohlene Schwelle übernehmen.
 
 Auf der Kommandozeile: `supagent evaluate --min-precision 0.9` endet mit Fehlercode 1, wenn die Qualität sinkt.

@@ -21,7 +21,11 @@ from .llm import Llm, LlmUnavailable
 # Gleiche Regularisierung, neuer Name ab scikit-learn 1.10. Ubuntu 22.04 (Python 3.10) bekommt eine ältere Fassung.
 STRENGTH = {"alpha": 0.1} if "alpha" in inspect.signature(LogisticRegression).parameters else {"C": 10}
 
-MIN_CASES = 20  # so viele echte Fragen mit bekanntem Ergebnis braucht die Kalibrierung
+MIN_CASES = 20  # so viele echte Fragen mit bekanntem Ergebnis braucht die Kalibrierung,
+MIN_EACH = 5  # davon mindestens so viele richtige und falsche Treffer
+# Kalibrierung aus dem Beispielwissen und seinen tune-Fragen. Sie gilt, bis eigene geprüfte Fragen vorliegen,
+# und nur für das Modell, mit dem sie gemessen wurde.
+PRIOR = {"qwen3-embedding:0.6b": ([8.24, 2.84], -5.02)}
 
 # Qwen3-Embedding trennt mit einer Aufgabenbeschreibung deutlich besser; beide Seiten sind Fragen, also bekommen beide sie
 EMBED_TASK = "Instruct: Given an IT support request, retrieve FAQ questions describing the same problem\nQuery: "
@@ -55,8 +59,10 @@ class Index:
     """Trainierter Stand für genau eine Fassung der Wissensdatenbank. Unveränderlich nach dem Bau."""
 
     def __init__(self, entries: list[dict], texts: list[str], owner: list[int], labels: list[str],
-                 vectors: np.ndarray | None, cases: list[dict], case_vectors: np.ndarray | None):
+                 vectors: np.ndarray | None, cases: list[dict], case_vectors: np.ndarray | None,
+                 embed_model: str = ""):
         self.entries = entries
+        self.embed_model = embed_model
         self.owner = np.asarray(owner)  # Textzeile -> Position des Eintrags, -1 für reine Kategoriebeispiele
         kb_rows = self.owner >= 0  # Zeilen mit -1 sind reine Kategoriebeispiele ohne Antwort
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)
@@ -79,7 +85,13 @@ class Index:
                     continue
                 hit = False
             X.append(feats); y.append(int(hit))
-        if len(y) < MIN_CASES or len(set(y)) < 2:
+        if len(y) < MIN_CASES or min(sum(y), len(y) - sum(y)) < MIN_EACH:
+            if mode == "semantisch" and self.embed_model in PRIOR:
+                weights, offset = PRIOR[self.embed_model]
+                known = LogisticRegression()
+                known.classes_, known.coef_, known.intercept_ = np.array([0, 1]), np.array([weights]), np.array([offset])
+                self.calibration[mode] = known
+                return
             X, y = self._leave_out(mode)
         self.calibration[mode] = LogisticRegression(**STRENGTH, max_iter=2000).fit(np.array(X), y)
 
@@ -153,7 +165,7 @@ class Agent:
             for t in c.examples:
                 texts.append(t); owner.append(-1); labels.append(name)
         if len(entries) < 2:
-            self.index = None
+            self.index, self.system_prompt = None, self._prompt(entries)
             return
         cases = self._cases(set(texts), {e["id"] for e in entries})
         vectors = case_vectors = None
@@ -163,7 +175,7 @@ class Agent:
                 vectors, case_vectors = every[:len(texts)], every[len(texts):]
             except LlmUnavailable:
                 pass  # wortbasiert weiterarbeiten; der Server trainiert neu, sobald Ollama antwortet
-        self.index = Index(entries, texts, owner, labels, vectors, cases, case_vectors)
+        self.index = Index(entries, texts, owner, labels, vectors, cases, case_vectors, self.cfg.llm.embed_model)
         self.system_prompt = self._prompt(entries)
         self.trained_at = time.time()
 
@@ -178,6 +190,18 @@ class Agent:
             if t["kb_id"] in ids:
                 cases.append({"question": t["question"], "kb": t["kb_id"], "wrong": not t["review"]})
         return [c for c in cases if c["question"] not in known]
+
+    def describe(self, title: str, text: str) -> dict:
+        """Kategorie und Beispielfragen für einen neuen Eintrag vorschlagen. Ohne Qwen bleibt es beim Titel."""
+        category, questions = None, [title]
+        try:
+            category = self.llm.classify(f"{title}\n{text[:300]}", self.system_prompt, list(self.cfg.categories), wait=self.cfg.llm.timeout_s)
+            questions += self.llm.suggest_questions(title, text)
+        except LlmUnavailable:
+            pass
+        if category is None:
+            category = self.index.search(title, None)[4] if self.index else "sonstiges"
+        return {"category": category, "questions": list(dict.fromkeys(questions))}
 
     def _prompt(self, entries) -> str:
         lines = ["Du ordnest Anfragen an den IT-Support genau einer Kategorie zu.", "", "Kategorien:"]
