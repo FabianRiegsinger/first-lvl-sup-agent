@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import mail, metrics
+from . import confluence, mail, metrics
 from .agent import Agent
 from .config import Config
 from .db import Db
@@ -59,6 +59,18 @@ class Entry(BaseModel):
     answer: str = Field(min_length=1, max_length=10000)
     questions: list[str] = Field(min_length=1, max_length=200)
     active: bool = True
+
+
+class ImportRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    user: str = Field("", max_length=200)
+    token: str = Field("", max_length=2000)
+    children: bool = True
+
+
+class Drafts(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=5000)
+    accept: bool
 
 
 class Threshold(BaseModel):
@@ -114,6 +126,7 @@ def create_app(cfg: Config, db: Db | None = None, llm: Llm | None = None) -> Fas
     agent = Agent(cfg, db, llm)
     worker = mail.Worker(cfg, db)
     train_lock, eval_lock, stop, started = threading.Lock(), threading.Lock(), threading.Event(), time.time()
+    import_lock, importing = threading.Lock(), {"running": False}
     ask_limit, login_limit = Limiter(cfg.server.questions_per_minute), Limiter(10)
 
     def train():
@@ -303,6 +316,71 @@ def create_app(cfg: Config, db: Db | None = None, llm: Llm | None = None) -> Fas
         db.save_entry(e)
         retrain()
         return {"id": e["id"]}
+
+    def examples() -> list[str]:
+        """Mitgelieferte Beispieleinträge, die noch unverändert aktiv sind."""
+        path = Path("wissen/beispiel.yaml")
+        if not path.exists():
+            return []
+        shipped = {e["id"]: e["answer"].strip() for e in yaml.safe_load(path.read_text("utf-8"))}
+        return [e["id"] for e in db.knowledge() if shipped.get(e["id"]) == e["answer"]]
+
+    @app.get("/api/admin/examples", dependencies=guard)
+    def get_examples():
+        return {"active": len(examples())}
+
+    @app.delete("/api/admin/examples", dependencies=guard)
+    def disable_examples():
+        with db.transaction():
+            for i in examples():
+                db.run("UPDATE kb SET active=0, updated_at=? WHERE id=?", time.time(), i)
+        retrain()
+        return {"ok": True}
+
+    @app.get("/api/admin/import", dependencies=guard)
+    def import_state():
+        return dict(importing)
+
+    @app.post("/api/admin/import", dependencies=guard)
+    def start_import(body: ImportRequest):
+        try:
+            source = confluence.Confluence(confluence.parse_link(body.url), body.user.strip(), body.token.strip())
+        except confluence.ImportProblem as e:
+            raise HTTPException(422, str(e))
+        if not import_lock.acquire(blocking=False):
+            raise HTTPException(409, "Es läuft schon ein Import")
+        importing.clear()
+        importing.update(running=True, done=0, total=None, added=0, known=0)
+
+        def job():
+            try:
+                known = {e["id"] for e in db.knowledge(active_only=False)}
+                result = confluence.run_import(source, body.children, known, lambda e: agent.describe(e["title"], e["answer"]),
+                                               lambda e: db.save_entry({**e, "draft": True}), importing.update)
+                importing.update(result, done=result["pages"], total=result["pages"])
+            except confluence.ImportProblem as e:
+                importing["error"] = str(e)
+            except Exception as e:
+                importing["error"] = "Unerwarteter Fehler, Einzelheiten unter System"
+                db.event("import", f"{type(e).__name__}: {e}")
+            finally:
+                source.http.close()
+                importing["running"] = False
+                import_lock.release()
+        threading.Thread(target=job, daemon=True).start()
+        return {"ok": True}
+
+    @app.post("/api/admin/drafts", dependencies=guard)
+    def decide_drafts(body: Drafts):
+        with db.transaction():
+            for i in body.ids:
+                if body.accept:
+                    db.run("UPDATE kb SET draft=0, updated_at=? WHERE id=? AND draft=1", time.time(), i)
+                else:
+                    db.run("DELETE FROM kb WHERE id=? AND draft=1", i)
+        if body.accept:
+            retrain()
+        return {"ok": True}
 
     @app.get("/api/admin/knowledge.yaml", dependencies=guard)
     def export():

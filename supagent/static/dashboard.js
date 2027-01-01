@@ -63,15 +63,19 @@ const views = {
   },
 
   async wissen() {
-    const [entries, m] = await Promise.all([api("GET", "knowledge"), api("GET", "metrics?days=90")]), use = Object.fromEntries(m.usage.map(u => [u.id, u]));
+    const [all, m, job, examples] = await Promise.all([api("GET", "knowledge"), api("GET", "metrics?days=90"), api("GET", "import"), api("GET", "examples")]);
+    const drafts = all.filter(e => e.draft), entries = all.filter(e => !e.draft), use = Object.fromEntries(m.usage.map(u => [u.id, u]));
     const slot = h("div"), unused = entries.filter(e => e.active && !use[e.id].uses).length;
     const body = () => entries.filter(e => (e.title + e.category + e.questions.join()).toLowerCase().includes(state.search.toLowerCase()))
       .map(e => [h("button", {onclick: () => { slot.replaceChildren(editor(e, slot)); slot.scrollIntoView(); }}, e.title), e.category, e.active ? "aktiv" : "aus", num(e.questions.length), num(use[e.id].uses), num(use[e.id].up), num(use[e.id].down), num(use[e.id].wrong), when(use[e.id].last)]);
     const list = h("div"), fill = () => list.replaceChildren(table(["Eintrag", "Kategorie", "Status", "Beispielfragen", "Genutzt", "Hilfreich", "Nicht hilfreich", "Falsch", "Zuletzt"], body())); fill();
     const search = h("input", {type: "search", value: state.search, placeholder: "Wissen durchsuchen", "aria-label": "Wissen durchsuchen", oninput: () => { state.search = search.value; fill(); }});
     return [h("div", {class: "bar"}, search, h("button", {class: "primary", onclick: () => slot.replaceChildren(editor({category: sys.categories[0], questions: []}, slot))}, "Neuer Eintrag"),
+      h("button", {onclick: () => slot.replaceChildren(importer(slot))}, "Aus Confluence übernehmen"),
       act("Als YAML sichern", async () => { const a = h("a", {download: "wissen.yaml"}); a.href = URL.createObjectURL(new Blob([await api("GET", "knowledge.yaml")])); a.click(); })),
-      h("p", {class: "muted"}, `${entries.length} Einträge, ${unused} davon in den letzten 90 Tagen nicht genutzt. Nach jeder Änderung trainiert der Agent neu.`), slot, h("div", {class: "card"}, list)];
+      h("p", {class: "muted"}, `${entries.length} Einträge, ${unused} davon in den letzten 90 Tagen nicht genutzt. Nach jeder Änderung trainiert der Agent neu.`),
+      examples.active && entries.length > examples.active ? h("div", {class: "notice bar", style: "margin:0 0 14px"}, h("span", {}, `${examples.active} mitgelieferte Beispieleinträge sind noch aktiv. Ihre Antworten passen vermutlich nicht zu eurer Umgebung.`), act("Ausschalten", async () => { await api("DELETE", "examples"); render(); })) : null,
+      importStatus(job), slot, drafts.length ? draftList(drafts, slot) : null, h("div", {class: "card"}, list)];
   },
 
   async evaluation() {
@@ -134,7 +138,33 @@ function editor(e, slot) {
   const title = h("input", {value: e.title || "", style: "width:100%", "aria-label": "Titel"}), cat = pick(sys.categories.map(c => [c, c]), e.category, () => {}, "Kategorie"), q = h("textarea", {"aria-label": "Beispielfragen"}), a = h("textarea", {"aria-label": "Antwort"}), on = h("input", {type: "checkbox", checked: e.active !== 0, "aria-label": "Aktiv"});
   q.value = e.questions.join("\n"); a.value = e.answer || "";
   return h("div", {class: "card", style: "margin:12px 0"}, h("label", {}, "Titel"), title, h("label", {}, "Kategorie"), cat, h("label", {}, "Beispielfragen, eine je Zeile. Drei bis fünf verschiedene Formulierungen sind gut."), q, h("label", {}, "Geprüfte Antwort"), a, h("p", {}, on, " Aktiv"),
-    h("p", {class: "bar"}, act("Speichern", async () => { await api("PUT", "knowledge", {id: e.id || "", title: title.value, category: cat.value, questions: q.value.split("\n").filter(x => x.trim()), answer: a.value, active: on.checked}); render(); }, "primary"), act("Abbrechen", () => slot.replaceChildren())));
+    h("p", {class: "bar"}, act(e.draft ? "Speichern und übernehmen" : "Speichern", async () => { await api("PUT", "knowledge", {id: e.id || "", title: title.value, category: cat.value, questions: q.value.split("\n").filter(x => x.trim()), answer: a.value, active: on.checked}); render(); }, "primary"), act("Abbrechen", () => slot.replaceChildren())));
+}
+
+function importer(slot) {
+  const field = (label, props) => { const i = h("input", {"aria-label": label, style: "width:100%", ...props}); return [i, [h("label", {}, label), i]]; };
+  const [url, a] = field("Link zu einer Seite oder einem Bereich", {type: "url", placeholder: "https://firma.atlassian.net/wiki/spaces/IT/..."}), [user, b] = field("E-Mail-Adresse bei Confluence Cloud, sonst leer lassen", {autocomplete: "off"}),
+    [token, c] = field("Zugangstoken, bei öffentlichen Seiten leer lassen", {type: "password", autocomplete: "new-password"}), sub = h("input", {type: "checkbox", checked: true, "aria-label": "Unterseiten mit einlesen"});
+  return h("div", {class: "card", style: "margin:12px 0"}, h("h2", {}, "Aus Confluence übernehmen"), h("span", {class: "muted"}, "Der Server liest die Seiten einmal ein. Das Token wird nicht gespeichert, und danach braucht er Confluence nicht mehr."), a, b, c, h("p", {}, sub, " Unterseiten mit einlesen"),
+    h("p", {class: "bar"}, act("Einlesen", async () => { await api("POST", "import", {url: url.value, user: user.value, token: token.value, children: sub.checked}); render(); }, "primary"), act("Abbrechen", () => slot.replaceChildren())));
+}
+function importStatus(job) {
+  if (job.running) {
+    setTimeout(async () => { const still = $("import"); if (!still) return; try { const next = await api("GET", "import"); next.running ? still.replaceWith(importStatus(next)) : render(); } catch (e) { fail(e); } }, 2000);
+    return h("div", {class: "notice", id: "import", role: "status", style: "margin:0 0 14px"}, job.total == null ? "Confluence: suche Seiten …" : `Confluence: Seite ${Math.min(job.done + 1, job.total)} von ${job.total}, ${job.added} Entwürfe. Du kannst weiterarbeiten.`);
+  }
+  if (job.error) return h("div", {class: "notice", role: "alert", style: "margin:0 0 14px"}, "Der Import ist gescheitert: " + job.error + (job.added ? ` ${job.added} Entwürfe wurden vorher gespeichert.` : ""));
+  if (job.pages == null) return null;
+  return h("div", {class: "notice", style: "margin:0 0 14px"}, `Import fertig: Seiten gelesen: ${job.pages}, Entwürfe angelegt: ${job.added}, schon vorhanden: ${job.known}, Seiten ohne Text: ${job.empty}.`, job.problems.length ? h("details", {}, h("summary", {}, `${job.problems.length} Hinweise`), h("ul", {}, job.problems.map(p => h("li", {}, p)))) : null);
+}
+function draftList(drafts, slot) {
+  const decide = (ids, accept) => async () => { await api("POST", "drafts", {ids, accept}); render(); };
+  const images = drafts.filter(e => e.answer.includes("[Bild]")).length;
+  return h("section", {class: "card", style: "margin-bottom:14px"}, h("h2", {}, `Entwürfe zum Prüfen (${drafts.length})`),
+    h("div", {class: "muted"}, "Der Agent nutzt sie erst nach der Übernahme. Kategorie und Beispielfragen hat Qwen vorgeschlagen." + (images ? ` Entwürfe mit Bildern, die in der Antwort fehlen: ${images}.` : "")),
+    h("p", {class: "bar"}, act("Alle übernehmen", decide(drafts.map(e => e.id), true), "primary"), act("Alle verwerfen", () => { slot.replaceChildren(h("div", {class: "notice bar", style: "margin:12px 0"}, `Wirklich alle ${drafts.length} Entwürfe löschen?`, act("Löschen", decide(drafts.map(e => e.id), false)), act("Abbrechen", () => slot.replaceChildren()))); slot.scrollIntoView(); })),
+    drafts.map(e => h("details", {}, h("summary", {}, `${e.title} · ${e.category}`), h("p", {style: "white-space:pre-wrap;overflow-wrap:anywhere"}, e.answer), h("p", {class: "muted", style: "white-space:pre-wrap"}, "Beispielfragen:\n" + e.questions.join("\n")),
+      h("p", {class: "bar"}, act("Übernehmen", decide([e.id], true), "primary"), act("Bearbeiten", () => { slot.replaceChildren(editor(e, slot)); slot.scrollIntoView(); }), act("Verwerfen", decide([e.id], false)), /^https?:/.test(e.source || "") ? h("a", {href: e.source, target: "_blank", rel: "noreferrer"}, "Original öffnen") : null))));
 }
 
 async function render() {
